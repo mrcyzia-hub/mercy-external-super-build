@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mercy-external-dashboard
+    runtime: node
+    plan: free
+    rootDir: dashboard
+    buildCommand: "true"
+    startCommand: node server.js
+    envVars:
+      - key: LICENSE_HMAC_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GITHUB_BACKUP_TOKEN
+        sync: false
+      - key: GITHUB_BACKUP_REPO
+        sync: false
+      - key: GITHUB_BACKUP_PATH
+        value: mercy-dashboard-db.json

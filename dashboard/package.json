@@ -1,0 +1,13 @@
+{
+  "name": "mercy-external-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mercy External — Admin Dashboard + License Key Server (zero dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

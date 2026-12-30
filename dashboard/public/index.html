@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRCY Admin Dashboard</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b8cff'/%3E%3Cstop offset='1' stop-color='%230b3fa8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='28' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- ================= LOGIN ================= -->
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="login-glow"></div>
+      <div class="brand-badge big">M</div>
+      <div class="login-titles">
+        <h1>MRCY ADMIN DASHBOARD</h1>
+        <p class="muted">Private Admin Panel · MRCY EXTERNAL</p>
+      </div>
+      <label>Admin password
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
+      </label>
+      <button type="submit" class="btn primary">Sign in</button>
+      <p id="loginError" class="error"></p>
+      <p class="hint">First run default password: <code>mercy-admin</code> — change it in Settings.</p>
+    </form>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="appView" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">M</span>
+        <div>
+          <div class="brand-title">MRCY ADMIN DASHBOARD</div>
+          <div class="brand-sub">Private Admin Panel · MRCY EXTERNAL</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="serverUrlPill" class="pill" title="Server URL"></span>
+        <button id="refreshBtn" class="btn ghost" title="Refresh">Refresh</button>
+        <button id="menuBtn" class="btn menu-btn">☰ Menu</button>
+        <button id="logoutBtn" class="btn ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- Slide-in admin tools menu -->
+    <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+    <aside id="drawer" class="drawer hidden">
+      <div class="drawer-head">
+        <span class="brand-badge">M</span>
+        <div>
+          <div class="drawer-title">MRCY ADMIN</div>
+          <div class="brand-sub">Control Panel</div>
+        </div>
+        <button id="drawerClose" class="btn ghost small" style="margin-left:auto">Close</button>
+      </div>
+      <div class="drawer-section">GAMES</div>
+      <button class="drawer-link" data-nav="home">Game Selection</button>
+      <button class="drawer-link" data-nav="game:free_fire_normal">Free Fire Normal</button>
+      <button class="drawer-link" data-nav="game:free_fire_max">Free Fire Max</button>
+      <div class="drawer-section">ADMIN TOOLS</div>
+      <button class="drawer-link" data-nav="keys">License &amp; Keys</button>
+      <button class="drawer-link" data-nav="files">File Management</button>
+      <button class="drawer-link" data-nav="update">App Updates</button>
+      <button class="drawer-link" data-nav="resellers">Resellers</button>
+      <button class="drawer-link" data-nav="activity">Activity</button>
+      <button class="drawer-link" data-nav="settings">Settings</button>
+      <div class="drawer-foot">All changes are saved live and synced to the MRCY External app.</div>
+    </aside>
+
+    <main>
+      <!-- ============ GAMES ============ -->
+      <section id="tab-games" class="panel active">
+        <!-- Game selection -->
+        <div id="gamesHome">
+          <div class="hero">
+            <div class="hero-text">
+              <span class="eyebrow">MRCY ADMIN DASHBOARD</span>
+              <h2>Game Selection</h2>
+              <p class="muted">Choose a game to manage its features.</p>
+            </div>
+            <div class="hero-badge">
+              <span class="pulse-dot"></span> Connected to MRCY External
+            </div>
+          </div>
+          <div id="gameCards" class="game-grid"></div>
+        </div>
+
+        <!-- Game feature manager -->
+        <div id="gameManager" class="hidden">
+          <div class="gm-header">
+            <button id="backToGames" class="btn ghost back-btn">← All Games</button>
+            <div class="gm-title-wrap">
+              <div id="gmIcon" class="gm-icon">FF</div>
+              <div>
+                <h2 id="gmTitle">Free Fire Normal</h2>
+                <div class="gm-sub"><span id="gmSubtitle" class="muted"></span> <code id="gmCategory"></code></div>
+              </div>
+            </div>
+            <div class="gm-actions">
+              <span id="gmStat" class="pill"></span>
+            </div>
+          </div>
+
+          <div id="sectionTabs" class="section-tabs"></div>
+
+          <div class="card feature-card-wrap">
+            <div class="card-head">
+              <div class="sec-heading">
+                <span id="sectionDot" class="section-dot"></span>
+                <h3 id="sectionTitle">MDRAG</h3>
+                <span id="sectionCount" class="muted"></span>
+              </div>
+              <button id="addFeatureBtn" class="btn primary">+ Add Feature</button>
+            </div>
+
+            <div class="card-body">
+              <form id="featureForm" class="feature-form hidden">
+                <div class="form-grid">
+                  <label>Feature name *
+                    <input name="name" type="text" placeholder="e.g. MDRAG Headshot v2" required>
+                  </label>
+                  <label>Version
+                    <input name="version" type="text" placeholder="e.g. 1.0.0">
+                  </label>
+                  <label>Tag / Subtitle (shown under name in app)
+                    <input name="tag" type="text" placeholder="e.g. SAFE, MDRAG, LOCATION">
+                  </label>
+                  <label>Download URL (optional)
+                    <input name="url" type="url" placeholder="https://.../patch.zip">
+                  </label>
+                  <label>Or attach patch file (optional)
+                    <input name="file" type="file">
+                  </label>
+                  <label class="span-2">Description
+                    <input name="description" type="text" placeholder="Short description shown to users">
+                  </label>
+                </div>
+                <p class="hint" style="margin:10px 0 0">Features appear in the app under this section for this game: M (Main Features: MDRAG, MBODY, MAGIC, MLOG…), HOLOGRAM (Location, Prefire…), MODES (bundles &amp; modes), EXTRAS. Attach a patch file or download URL so the INJECT button can download it. The Tag is the small subtitle shown under the feature name (e.g. SAFE).</p>
+                <div class="form-actions" style="margin-top:10px">
+                  <button type="submit" class="btn primary" id="featureSaveBtn">Save Feature</button>
+                  <button type="button" class="btn ghost" id="featureCancelBtn">Cancel</button>
+                  <span id="featureUploadStatus" class="muted"></span>
+                </div>
+              </form>
+              <div id="featureList" class="feature-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ KEYS ============ -->
+      <section id="tab-keys" class="panel">
+        <div class="panel-head">
+          <h2>Key Generator</h2>
+          <p class="muted">Generate activation keys, assign them to a reseller, manage expiry and devices.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Generate Keys</h3></div>
+          <div class="card-body">
+            <form id="generateForm" class="form-grid">
+              <label>Count
+                <input name="count" type="number" min="1" max="200" value="1">
+              </label>
+              <label>Duration
+                <select name="duration_preset" id="durationPreset">
+                  <option value="1">1 day</option>
+                  <option value="7">7 days</option>
+                  <option value="30" selected>30 days</option>
+                  <option value="90">90 days</option>
+                  <option value="365">365 days</option>
+                  <option value="lifetime">Lifetime</option>
+                  <option value="custom">Custom date…</option>
+                </select>
+              </label>
+              <label id="customDateWrap" class="hidden">Expiry date
+                <input name="expires_at" type="datetime-local">
+              </label>
+              <label>Max devices
+                <input name="max_devices" type="number" min="1" max="50" value="1">
+              </label>
+              <label>Customer / User
+                <input name="customer" type="text" placeholder="e.g. Ahmed">
+              </label>
+              <label>Note
+                <input name="note" type="text" placeholder="optional note">
+              </label>
+              <label>Key prefix
+                <input name="prefix" type="text" value="MRCY" maxlength="10">
+              </label>
+              <label>Reseller (optional)
+                <select name="reseller" id="keyReseller">
+                  <option value="">Direct (no reseller)</option>
+                </select>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn primary">Generate Keys</button>
+              </div>
+            </form>
+            <div id="generatedBox" class="generated hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>All Keys <span id="keyCount" class="muted"></span></h3>
+            <div class="filter-row">
+              <input id="keySearch" type="search" placeholder="Search key / customer / note">
+              <select id="keyStatusFilter">
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="expired">Expired</option>
+                <option value="revoked">Revoked</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Key</th><th>Status</th><th>Customer / Note</th><th>Reseller</th><th>Devices</th>
+                  <th>Expires</th><th>Last verify</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="keysBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RESELLERS ============ -->
+      <section id="tab-resellers" class="panel">
+        <div class="panel-head">
+          <h2>Reseller Management</h2>
+          <p class="muted">Add resellers, give them key credits and an access code. Resellers can generate keys through <code>POST /api/reseller/keys</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Add Reseller</h3></div>
+          <div class="card-body">
+            <form id="resellerForm" class="form-grid">
+              <label>Reseller name *
+                <input name="name" type="text" placeholder="e.g. Zia Store" required>
+              </label>
+              <label>Contact (WhatsApp / Telegram)
+                <input name="contact" type="text" placeholder="e.g. +92 3xx xxxxxxx">
+              </label>
+              <label>Key credits
+                <input name="credits" type="number" min="0" value="10">
+              </label>
+              <label>Note
+                <input name="note" type="text" placeholder="optional">
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn primary">Add Reseller</button>
+              </div>
+            </form>
+            <div id="resellerCreated" class="generated hidden"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>All Resellers <span id="resellerCount" class="muted"></span></h3></div>
+          <div class="card-body table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Reseller</th><th>Contact</th><th>Access Code</th><th>Credits</th><th>Keys</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="resellersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FILE MANAGEMENT ============ -->
+      <section id="tab-files" class="panel">
+        <div class="panel-head">
+          <h2>File Management</h2>
+          <p class="muted">Upload and manage patch / bundle files. Every file gets a public URL you can paste into a feature's Download URL or share with users.</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Upload Files</h3>
+            <span id="fileUploadStatus" class="muted"></span>
+          </div>
+          <div class="card-body">
+            <div class="form-actions">
+              <input type="file" id="fileUploadInput" multiple style="max-width:340px">
+              <button type="button" class="btn primary" id="fileUploadBtn">Upload to Dashboard</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Stored Files <span id="fileCount" class="muted"></span></h3></div>
+          <div class="card-body table-wrap">
+            <table class="table">
+              <thead><tr><th>File</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Public URL</th><th>Actions</th></tr></thead>
+              <tbody id="filesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ APP UPDATES ============ -->
+      <section id="tab-update" class="panel">
+        <div class="panel-head">
+          <h2>App Updates</h2>
+          <p class="muted">Publish a new app version — every older installed app gets the update prompt automatically.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>App Update Settings</h3></div>
+            <div class="card-body">
+              <form id="updateForm" class="stack">
+                <label class="switch-row">
+                  <input type="checkbox" name="enabled" id="updEnabled">
+                  <span>Enable update delivery to the app</span>
+                </label>
+                <label class="switch-row">
+                  <input type="checkbox" name="required" id="updRequired">
+                  <span>Required (blocks entry with “UPDATE REQUIRED” until installed)</span>
+                </label>
+                <div class="form-grid">
+                  <label>New version
+                    <input name="version" id="updVersion" type="text" placeholder="e.g. 3.2.11">
+                  </label>
+                  <label>Build
+                    <input name="build" id="updBuild" type="number" min="0" value="38">
+                  </label>
+                </div>
+                <label>Update name
+                  <input name="name" id="updName" type="text" placeholder="MRCY External Update">
+                </label>
+                <label>Message (dashboard only)
+                  <input name="message" id="updMessage" type="text" placeholder="notes for you">
+                </label>
+                <label>Download URL (leave empty to use uploaded file)
+                  <input name="url" id="updUrl" type="url" placeholder="https://.../3106-3.2.11-unsigned.ipa">
+                </label>
+                <label>Or upload the IPA / file (served from this dashboard)
+                  <input type="file" id="updFile">
+                </label>
+                <div id="uploadStatus" class="muted"></div>
+                <div class="form-actions">
+                  <button type="submit" class="btn primary">Save Update Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Live Status</h3></div>
+            <div class="card-body" id="updateLive"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Release History</h3></div>
+          <div class="card-body table-wrap">
+            <table class="table">
+              <thead><tr><th>Version</th><th>Build</th><th>Required</th><th>Enabled</th><th>Download</th><th>Saved</th></tr></thead>
+              <tbody id="updateHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>How it reaches the app</h3></div>
+          <div class="card-body help">
+            <ol>
+              <li>App flow: open app → <b>Game Selection</b> (Free Fire Normal / Free Fire MAX) → dashboard with <b>M</b>, <b>HOLOGRAMS</b>, <b>MODE SKINS</b>, <b>EXTRAS</b>, <b>INFO</b>.</li>
+              <li>The app calls <code>POST /api/v1/licenses/verify</code> on every launch (and <code>/activate</code> when a key is entered).</li>
+              <li>If <b>Enable update</b> is on and the app's version is older than <b>New version</b>, the signed response includes <code>update_required</code> and <code>update_url</code>.</li>
+              <li><b>Required</b> → the app shows the <b>UPDATE REQUIRED</b> screen with a <b>Download &amp; Install Update</b> button.</li>
+              <li><b>Optional</b> → the app silently downloads the file in the background and continues.</li>
+              <li>Once users install the new IPA, their app version equals <b>New version</b> and the update prompt stops automatically.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ACTIVITY ============ -->
+      <section id="tab-activity" class="panel">
+        <div class="panel-head">
+          <h2>Activity</h2>
+          <p class="muted">Live monitoring of activations, verifications and dashboard changes.</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Monitoring Log</h3>
+            <div class="filter-row">
+              <input id="activityKeyFilter" type="search" placeholder="Filter by key">
+              <select id="activityTypeFilter">
+                <option value="">All events</option>
+                <option value="verify">Verify</option>
+                <option value="activate">Activate</option>
+                <option value="deactivate">Deactivate</option>
+                <option value="failed">Failures</option>
+                <option value="key_created">Key created</option>
+                <option value="key_revoked">Key revoked</option>
+                <option value="devices_reset">Devices reset</option>
+                <option value="update_changed">App update changes</option>
+                <option value="feature">Feature changes (App Control)</option>
+                <option value="reseller">Reseller events</option>
+                <option value="file">File events</option>
+              </select>
+              <button id="activityRefresh" class="btn ghost">Refresh</button>
+            </div>
+          </div>
+          <div class="card-body table-wrap">
+            <table class="table">
+              <thead><tr><th>Time</th><th>Event</th><th>Key</th><th>Device fingerprint</th><th>IP</th><th>Detail</th></tr></thead>
+              <tbody id="activityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section id="tab-settings" class="panel">
+        <div class="panel-head">
+          <h2>Settings</h2>
+          <p class="muted">Server connection, admin password and licensing secret.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>Server &amp; App Connection</h3></div>
+            <div class="card-body" id="settingsServer"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Change Admin Password</h3></div>
+            <div class="card-body">
+              <form id="passwordForm" class="stack">
+                <label>Current password<input type="password" id="pwCurrent" required></label>
+                <label>New password<input type="password" id="pwNew" minlength="6" required></label>
+                <div class="form-actions"><button type="submit" class="btn primary">Update Password</button></div>
+                <div id="pwStatus" class="muted"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Licensing Secret (HMAC)</h3></div>
+          <div class="card-body">
+            <p class="muted">The iOS app signs and verifies license responses with the same secret compiled into <code>MercyLicenseConfiguration.signingSecret</code>. Change it here only after rebuilding the app with the same value.</p>
+            <form id="secretForm" class="stack">
+              <label>HMAC secret
+                <input type="text" id="secretValue" placeholder="new shared secret">
+              </label>
+              <div class="form-actions"><button type="submit" class="btn">Save Secret</button></div>
+              <div id="secretStatus" class="muted"></div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Endpoints</h3></div>
+          <div class="card-body" id="endpointsBody"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit feature modal -->
+  <div id="featureModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Edit Feature</h3>
+        <button type="button" class="btn ghost" id="featureModalClose">Close</button>
+      </div>
+      <form id="featureEditForm" class="stack">
+        <div class="kv"><span class="muted">Feature ID</span><code id="featEditId"></code></div>
+        <label>Name<input type="text" id="featEditName" required></label>
+        <label>Version<input type="text" id="featEditVersion"></label>
+        <label>Description<input type="text" id="featEditDescription"></label>
+        <label>Tag / Subtitle (shown under name in app)<input type="text" id="featEditTag" placeholder="e.g. SAFE, MDRAG, LOCATION"></label>
+        <label>Download URL<input type="url" id="featEditUrl" placeholder="leave empty to keep uploaded file"></label>
+        <label>Replace file (optional)<input type="file" id="featEditFile"></label>
+        <label class="switch-row"><input type="checkbox" id="featEditEnabled"><span>Enabled</span></label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit key modal -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Edit Key</h3>
+        <button type="button" class="btn ghost" id="editClose">Close</button>
+      </div>
+      <form id="editForm" class="stack">
+        <div class="kv"><span class="muted">Key</span><code id="editKeyValue"></code></div>
+        <label>Customer / User<input type="text" id="editCustomer"></label>
+        <label>Note<input type="text" id="editNote"></label>
+        <label>Max devices<input type="number" id="editMaxDevices" min="1" max="50"></label>
+        <label>Expiry
+          <select id="editExpiryMode">
+            <option value="keep">Keep current</option>
+            <option value="add30">Extend by 30 days</option>
+            <option value="add7">Extend by 7 days</option>
+            <option value="lifetime">Set lifetime</option>
+            <option value="custom">Set custom date…</option>
+          </select>
+        </label>
+        <label id="editDateWrap" class="hidden">New expiry date<input type="datetime-local" id="editExpiresAt"></label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
