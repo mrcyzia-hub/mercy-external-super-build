@@ -1,0 +1,85 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [3106, main]
+  pull_request:
+    branches: [3106, main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode and scheme
+        run: |
+          xcodebuild -version
+          xcodebuild -list -project ThreeOneOSSix.xcodeproj
+
+      - name: Policy tests
+        run: bash Tests/run_policy_tests.sh
+
+      - name: Build
+        run: |
+          xcodebuild -project ThreeOneOSSix.xcodeproj -scheme 3106 \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/3106.app"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "3106-${VERSION}-unsigned.ipa" Payload
+          shasum -a 256 "3106-${VERSION}-unsigned.ipa"
+          echo "IPA=3106-${VERSION}-unsigned.ipa" >> "$GITHUB_ENV"
+          echo "IPA_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "IPA_BUILD=${BUILD}" >> "$GITHUB_ENV"
+
+      # Release-gate sentinel (issue #3): derive a >=16 byte string literal
+      # from the current source instead of maintaining a hardcoded constant.
+      # Swift -O inlines shorter interpolation fragments, so short probes are
+      # not reliable. Asserts the artifact was built from this source tree.
+      - name: Verify artifact matches source
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/3106.app"
+          # Consume all of sort's output (sed, not head) so pipefail never
+          # sees SIGPIPE 141 on the large unique-literal stream.
+          SENTINELS=$(grep -rhoE '"[A-Za-z0-9_./=-]{16,}"' ThreeOneOSSix --include='*.swift' \
+            | sort -u | sed -n '1,25p')
+          if [[ -z "$SENTINELS" ]]; then
+            echo "FAIL: no >=16 byte source sentinel found" >&2
+            exit 1
+          fi
+          BINARY_STRINGS=$(strings "$APP/3106")
+          MATCHED=0
+          TOTAL=0
+          while IFS= read -r SENTINEL; do
+            SENTINEL="${SENTINEL#\"}"
+            SENTINEL="${SENTINEL%\"}"
+            TOTAL=$((TOTAL + 1))
+            if printf '%s\n' "$BINARY_STRINGS" | grep -cF "$SENTINEL" >/dev/null; then
+              MATCHED=$((MATCHED + 1))
+            fi
+          done <<< "$SENTINELS"
+          if [[ "$MATCHED" -lt 1 ]]; then
+            echo "FAIL: release artifact matches none of the source sentinels" >&2
+            echo "The packaged binary does not match the current source tree." >&2
+            exit 1
+          fi
+          echo "artifact sentinel OK (matched $MATCHED/$TOTAL source sentinels)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3106-unsigned-ipa
+          path: "3106-*-unsigned.ipa"
